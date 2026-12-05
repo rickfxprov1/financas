@@ -80,9 +80,9 @@ export const onRequestPost: PagesFunction<{ DB: D1Database }> = async ({ request
 
   if (repeat === 1) {
     const r = await env.DB.prepare(`
-      INSERT INTO transactions (user_id, account_id, category_id, description, amount, type, date, paid)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `).bind(userId, b.account_id, b.category_id || null, b.description.trim(), Number(b.amount), b.type, b.date, b.paid ? 1 : 0).run();
+      INSERT INTO transactions (user_id, account_id, category_id, description, amount, type, date, paid, paid_amount)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind(userId, b.account_id, b.category_id || null, b.description.trim(), Number(b.amount), b.type, b.date, b.paid ? 1 : 0, b.paid ? Number(b.amount) : 0).run();
 
     return Response.json({ id: r.meta.last_row_id, created: 1 }, { status: 201 });
   }
@@ -93,9 +93,9 @@ export const onRequestPost: PagesFunction<{ DB: D1Database }> = async ({ request
   for (let i = 0; i < repeat; i++) {
     stmts.push(
       env.DB.prepare(`
-        INSERT INTO transactions (user_id, account_id, category_id, description, amount, type, date, paid)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      `).bind(userId, b.account_id, b.category_id || null, `${desc} (${i + 1}/${repeat})`, Number(b.amount), b.type, addMonths(b.date, i), i === 0 && b.paid ? 1 : 0)
+        INSERT INTO transactions (user_id, account_id, category_id, description, amount, type, date, paid, paid_amount)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).bind(userId, b.account_id, b.category_id || null, `${desc} (${i + 1}/${repeat})`, Number(b.amount), b.type, addMonths(b.date, i), i === 0 && b.paid ? 1 : 0, i === 0 && b.paid ? Number(b.amount) : 0)
     );
   }
   for (let i = 0; i < stmts.length; i += 50) {
@@ -131,7 +131,7 @@ export const onRequestPatch: PagesFunction<{ DB: D1Database }> = async ({ reques
   for (let i = 0; i < ids.length; i += 50) {
     const results = await env.DB.batch(
       ids.slice(i, i + 50).map(id =>
-        env.DB.prepare("UPDATE transactions SET paid = ? WHERE id = ? AND user_id = ? AND type = 'expense'").bind(paid, id, userId)
+        env.DB.prepare("UPDATE transactions SET paid = ?, paid_amount = CASE WHEN ? = 1 THEN amount ELSE 0 END WHERE id = ? AND user_id = ? AND type = 'expense'").bind(paid, paid, id, userId)
       )
     );
     updated += results.reduce((acc, r) => acc + (r.meta.changes || 0), 0);

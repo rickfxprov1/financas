@@ -3,6 +3,11 @@ import { X, BarChart3, Sparkles, Shield, Zap, Palette, Bug, Filter, RefreshCw, D
 export function AboutModal({ onClose }: { onClose: () => void }) {
   const newFeatures = [
     { 
+      Icon: Receipt, 
+      title: 'Pagamento Parcial', 
+      desc: 'Conta de R$ 1.000 e só deu para pagar R$ 200? Use "Pagar parcial" na lista: o sistema guarda quanto já foi pago, quanto falta e mostra a conta como Parcial até ser quitada.' 
+    },
+    { 
       Icon: Calendar, 
       title: 'Parcelas e Contas Fixas', 
       desc: 'No formulário, use "Repetir por (meses)" para criar de uma vez todas as parcelas, uma por mês, já como pendentes.' 

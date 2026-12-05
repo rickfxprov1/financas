@@ -51,7 +51,7 @@ export function ReportsModal({ onClose, filterQuery, periodLabel, accountName }:
   const handleExport = () => {
     const esc = (v: string) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = [
-      ['Data', 'Descrição', 'Tipo', 'Valor', 'Categoria', 'Conta', 'Situação'].join(';'),
+      ['Data', 'Descrição', 'Tipo', 'Valor', 'Categoria', 'Conta', 'Situação', 'Valor pago'].join(';'),
       ...list.map(t => [
         fmtDate(t.date),
         esc(t.description),
@@ -59,7 +59,8 @@ export function ReportsModal({ onClose, filterQuery, periodLabel, accountName }:
         String(t.amount).replace('.', ','),
         esc(t.category_name || ''),
         esc(t.account_name || ''),
-        t.type === 'expense' ? (t.paid ? 'Pago' : 'Pendente') : '',
+        t.type === 'expense' ? (t.paid ? 'Pago' : (t.paid_amount || 0) > 0 ? 'Parcial' : 'Pendente') : '',
+        t.type === 'expense' ? String(t.paid_amount || 0).replace('.', ',') : '',
       ].join(';')),
     ];
     const blob = new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
@@ -149,7 +150,7 @@ export function ReportsModal({ onClose, filterQuery, periodLabel, accountName }:
                         <div className="min-w-0">
                           <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{t.description}</p>
                           <p className="text-[11px] text-slate-500 font-medium">
-                            {fmtDate(t.date)}{t.category_name ? ` • ${t.category_name}` : ''} • {t.paid ? 'Pago' : 'Pendente'}
+                            {fmtDate(t.date)}{t.category_name ? ` • ${t.category_name}` : ''} • {t.paid ? 'Pago' : (t.paid_amount || 0) > 0 ? `Parcial (${brl(t.paid_amount)} pagos)` : 'Pendente'}
                           </p>
                         </div>
                         <span className="text-sm font-bold text-rose-500 tabular-nums whitespace-nowrap">- {brl(t.amount)}</span>

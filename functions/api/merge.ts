@@ -91,8 +91,8 @@ export const onRequestPost: PagesFunction<{ DB: D1Database }> = async ({ request
     if (existingKeys.has(key)) { stats.transactions_skipped++; continue; }
 
     insertStmts.push(
-      env.DB.prepare('INSERT INTO transactions (user_id, account_id, category_id, description, amount, type, date, sync_batch_id, paid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(userId, newAccId, newCatId, tx.description, tx.amount, tx.type, tx.date, syncBatchId, tx.paid === undefined ? 1 : (tx.paid ? 1 : 0))
+      env.DB.prepare('INSERT INTO transactions (user_id, account_id, category_id, description, amount, type, date, sync_batch_id, paid, paid_amount) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(userId, newAccId, newCatId, tx.description, tx.amount, tx.type, tx.date, syncBatchId, ...paidFields(tx))
     );
     existingKeys.add(key);
     stats.transactions_added++;
@@ -118,3 +118,10 @@ export const onRequestPost: PagesFunction<{ DB: D1Database }> = async ({ request
 
   return Response.json({ ok: true, stats, sync_batch_id: syncBatchId });
 };
+
+// Situação de pagamento vinda de um backup (backups antigos não têm o campo: contam como pagos)
+function paidFields(tx: any): [number, number] {
+  const paid = tx.paid === undefined ? 1 : (tx.paid ? 1 : 0);
+  const amount = Number(tx.amount);
+  return [paid, paid ? amount : Math.min(Math.max(Number(tx.paid_amount) || 0, 0), amount)];
+}

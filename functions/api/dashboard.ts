@@ -95,11 +95,12 @@ export const onRequestGet: PagesFunction<{ DB: D1Database }> = async ({ request,
     // CONTAS (despesas) PAGAS x PENDENTES NO PERÍODO
     env.DB.prepare(`
       SELECT
-        COALESCE(SUM(CASE WHEN paid = 1 THEN amount ELSE 0 END), 0) AS paid_total,
+        COALESCE(SUM(paid_amount), 0) AS paid_total,
         COALESCE(SUM(CASE WHEN paid = 1 THEN 1 ELSE 0 END), 0) AS paid_count,
-        COALESCE(SUM(CASE WHEN paid = 0 THEN amount ELSE 0 END), 0) AS pending_total,
+        COALESCE(SUM(CASE WHEN paid = 0 THEN amount - paid_amount ELSE 0 END), 0) AS pending_total,
         COALESCE(SUM(CASE WHEN paid = 0 THEN 1 ELSE 0 END), 0) AS pending_count,
-        COALESCE(SUM(CASE WHEN paid = 0 AND date < ? THEN amount ELSE 0 END), 0) AS overdue_total,
+        COALESCE(SUM(CASE WHEN paid = 0 AND paid_amount > 0 THEN 1 ELSE 0 END), 0) AS partial_count,
+        COALESCE(SUM(CASE WHEN paid = 0 AND date < ? THEN amount - paid_amount ELSE 0 END), 0) AS overdue_total,
         COALESCE(SUM(CASE WHEN paid = 0 AND date < ? THEN 1 ELSE 0 END), 0) AS overdue_count
       FROM transactions
       WHERE user_id = ? AND type = 'expense' AND date >= ? AND date <= ?${accFilter}
@@ -109,11 +110,11 @@ export const onRequestGet: PagesFunction<{ DB: D1Database }> = async ({ request,
     env.DB.prepare(`
       SELECT
         COALESCE(SUM(CASE WHEN date < ? THEN 1 ELSE 0 END), 0) AS overdue_count,
-        COALESCE(SUM(CASE WHEN date < ? THEN amount ELSE 0 END), 0) AS overdue_total,
+        COALESCE(SUM(CASE WHEN date < ? THEN amount - paid_amount ELSE 0 END), 0) AS overdue_total,
         COALESCE(SUM(CASE WHEN date = ? THEN 1 ELSE 0 END), 0) AS today_count,
-        COALESCE(SUM(CASE WHEN date = ? THEN amount ELSE 0 END), 0) AS today_total,
+        COALESCE(SUM(CASE WHEN date = ? THEN amount - paid_amount ELSE 0 END), 0) AS today_total,
         COALESCE(SUM(CASE WHEN date > ? AND date <= ? THEN 1 ELSE 0 END), 0) AS week_count,
-        COALESCE(SUM(CASE WHEN date > ? AND date <= ? THEN amount ELSE 0 END), 0) AS week_total
+        COALESCE(SUM(CASE WHEN date > ? AND date <= ? THEN amount - paid_amount ELSE 0 END), 0) AS week_total
       FROM transactions
       WHERE user_id = ? AND type = 'expense' AND paid = 0${accFilter}
     `).bind(todayBR, todayBR, todayBR, todayBR, todayBR, weekBR, todayBR, weekBR, userId, ...accParam).first()
@@ -129,6 +130,6 @@ export const onRequestGet: PagesFunction<{ DB: D1Database }> = async ({ request,
     recent: recentes.results,
     budgets: budgets.results,
     alerts: alerts ?? { overdue_count: 0, overdue_total: 0, today_count: 0, today_total: 0, week_count: 0, week_total: 0 },
-    bills: bills ?? { paid_total: 0, paid_count: 0, pending_total: 0, pending_count: 0, overdue_total: 0, overdue_count: 0 }
+    bills: bills ?? { paid_total: 0, paid_count: 0, pending_total: 0, pending_count: 0, partial_count: 0, overdue_total: 0, overdue_count: 0 }
   });
 };

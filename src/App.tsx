@@ -24,6 +24,7 @@ import { RestoreModal } from './RestoreModal';
 import { ImportResultModal } from './ImportResultModal';
 import { MergeModal } from './MergeModal';
 import { ReportsModal } from './ReportsModal';
+import { PartialPaymentModal } from './PartialPaymentModal';
 
 const brl = (v: number) => (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -55,6 +56,7 @@ export default function App() {
   const [showAccounts, setShowAccounts] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showReports, setShowReports] = useState(false);
+  const [partialTx, setPartialTx] = useState<any>(null);
   const [showMenu, setShowMenu] = useState(false);
   
   const [restoreData, setRestoreData] = useState<any>(null);
@@ -144,7 +146,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    setShowMenu(false); setShowCats(false); setShowPass(false); setShowBudget(false); setShowImport(false); setShowAbout(false); setShowHelp(false); setShowAccounts(false); setShowProfile(false); setShowReports(false);
+    setShowMenu(false); setShowCats(false); setShowPass(false); setShowBudget(false); setShowImport(false); setShowAbout(false); setShowHelp(false); setShowAccounts(false); setShowProfile(false); setShowReports(false); setPartialTx(null);
   }, [user]);
 
   const getGreeting = () => {
@@ -287,6 +289,19 @@ export default function App() {
     },
     onError: (err: any) => {
       toast.error(err.message || 'Erro ao atualizar');
+    }
+  });
+
+  const payPartial = useMutation({
+    mutationFn: ({ id, pay }: { id: number; pay: number }) => api.payPartial(id, pay),
+    onSuccess: (res: any) => {
+      qc.invalidateQueries({ queryKey: ['dashboard'] });
+      qc.invalidateQueries({ queryKey: ['transactions'] });
+      setPartialTx(null);
+      toast.success(res?.paid ? 'Conta quitada!' : 'Pagamento parcial registrado!');
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Erro ao registrar pagamento');
     }
   });
 
@@ -437,6 +452,7 @@ export default function App() {
 
   const billStatus = (t: any): { label: string; cls: string } => {
     if (t.paid) return { label: 'Pago', cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' };
+    if ((t.paid_amount || 0) > 0) return { label: 'Parcial', cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' };
     if (t.date < today) return { label: 'Vencida', cls: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' };
     if (t.date === today) return { label: 'Vence hoje', cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' };
     return { label: 'A pagar', cls: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' };
@@ -598,6 +614,15 @@ export default function App() {
         {showHelp && <HelpModal onClose={() => setShowHelp(false)} />}
         {showAccounts && <ManageAccounts onClose={() => setShowAccounts(false)} />}
         {showProfile && <ProfileModal onClose={() => setShowProfile(false)} />}
+        {partialTx && (
+          <PartialPaymentModal
+            tx={partialTx}
+            loading={payPartial.isPending || togglePaid.isPending}
+            onClose={() => setPartialTx(null)}
+            onPay={(value) => payPartial.mutate({ id: partialTx.id, pay: value })}
+            onClear={() => { togglePaid.mutate({ id: partialTx.id, paid: false }); setPartialTx(null); }}
+          />
+        )}
         {showReports && <ReportsModal onClose={() => setShowReports(false)} filterQuery={filterQuery} periodLabel={periodLabel} accountName={selectedAccountName} />}
 
         {restoreData && (
@@ -769,6 +794,9 @@ export default function App() {
                   <span className="text-slate-500 flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> A pagar ({bills?.pending_count ?? 0})</span>
                   <span className="font-bold text-slate-700 dark:text-slate-200 tabular-nums">{brl(bills?.pending_total ?? 0)}</span>
                 </div>
+                {(bills?.partial_count ?? 0) > 0 && (
+                  <p className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">{plural(bills.partial_count, 'conta com pagamento parcial', 'contas com pagamento parcial')}</p>
+                )}
                 {(bills?.overdue_count ?? 0) > 0 && (
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-rose-500 font-semibold">Vencidas ({bills.overdue_count})</span>
@@ -782,7 +810,7 @@ export default function App() {
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">{t.description}</p>
                           <p className={`text-[10px] font-semibold ${t.date < today ? 'text-rose-500' : 'text-slate-400'}`}>
-                            {t.date < today ? 'Venceu ' : 'Vence '}{new Date(t.date + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} • {brl(t.amount)}
+                            {t.date < today ? 'Venceu ' : 'Vence '}{new Date(t.date + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} • {(t.paid_amount || 0) > 0 ? 'Falta ' : ''}{brl(t.amount - (t.paid_amount || 0))}
                           </p>
                         </div>
                         <button
@@ -1145,12 +1173,29 @@ export default function App() {
                             {t.category_name && ` • ${t.category_name}`}
                             {t.account_name && ` • ${t.account_name}`}
                           </p>
+                          {t.type === 'expense' && !t.paid && (t.paid_amount || 0) > 0 && (
+                            <div className="mt-1.5">
+                              <p className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                                Pago {brl(t.paid_amount)} • Falta {brl(t.amount - t.paid_amount)}
+                              </p>
+                              <div className="w-32 h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-1">
+                                <div className="h-1 rounded-full bg-amber-500" style={{ width: `${Math.min((t.paid_amount / t.amount) * 100, 100)}%` }}></div>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                        <span className={`font-bold text-sm sm:text-base whitespace-nowrap tabular-nums text-right min-w-[92px] sm:min-w-[110px] ${t.type === 'income' ? 'text-emerald-500' : 'text-rose-500'}`}>
-                          {t.type === 'income' ? '+' : '-'} {brl(t.amount)}
-                        </span>
+                        <div className="flex flex-col items-end min-w-[92px] sm:min-w-[110px]">
+                          <span className={`font-bold text-sm sm:text-base whitespace-nowrap tabular-nums text-right ${t.type === 'income' ? 'text-emerald-500' : 'text-rose-500'}`}>
+                            {t.type === 'income' ? '+' : '-'} {brl(t.amount)}
+                          </span>
+                          {t.type === 'expense' && !t.paid && (
+                            <button onClick={() => setPartialTx(t)} className="text-[11px] font-semibold text-slate-400 hover:text-emerald-500 underline underline-offset-2 mt-0.5 transition-colors">
+                              Pagar parcial
+                            </button>
+                          )}
+                        </div>
                         <div className="w-[84px] flex justify-end shrink-0">
                         {t.type === 'expense' && (t.paid ? (
                           <button
@@ -1166,8 +1211,8 @@ export default function App() {
                           <button
                             onClick={() => togglePaid.mutate({ id: t.id, paid: true })}
                             disabled={togglePaid.isPending}
-                            title="Marcar como pago"
-                            aria-label="Marcar como pago"
+                            title={(t.paid_amount || 0) > 0 ? 'Pagar o restante' : 'Marcar como pago'}
+                            aria-label={(t.paid_amount || 0) > 0 ? 'Pagar o restante' : 'Marcar como pago'}
                             className="shrink-0 h-8 w-[84px] flex items-center justify-center gap-1.5 text-xs font-bold text-white bg-emerald-500 hover:bg-emerald-600 rounded-xl shadow-sm shadow-emerald-500/30 transition-all active:scale-95 disabled:opacity-50"
                           >
                             <Check className="w-4 h-4" strokeWidth={3} /> <span>Pagar</span>
