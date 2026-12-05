@@ -889,7 +889,7 @@ export default function App() {
               <BarChart data={dash?.monthly ?? []} barGap={6}>
                 <XAxis dataKey="month" tickFormatter={(m: string) => { const [y, mo] = String(m).split('-'); return mo ? `${monthNames[Number(mo) - 1]}/${y.slice(2)}` : m; }} axisLine={false} tickLine={false} tick={{ fill: darkMode ? '#94a3b8' : '#64748b', fontSize: 12 }} dy={10} />
                 <YAxis axisLine={false} tickLine={false} tick={{ fill: darkMode ? '#94a3b8' : '#64748b', fontSize: 12 }} tickFormatter={compact} />
-                <Tooltip cursor={{ fill: darkMode ? '#1e293b' : '#f1f5f9' }} contentStyle={{ backgroundColor: darkMode ? '#0f172a' : '#fff', border: 'none', borderRadius: '12px' }} formatter={(v: any) => brl(Number(v))} />
+                <Tooltip cursor={{ fill: darkMode ? '#1e293b' : '#f1f5f9' }} contentStyle={{ backgroundColor: darkMode ? '#0f172a' : '#fff', border: 'none', borderRadius: '12px' }} formatter={(v: any) => brl(Number(v))} labelFormatter={(m: any) => { const [y, mo] = String(m).split('-'); return mo ? `${monthNames[Number(mo) - 1]}/${y}` : m; }} />
                 <Legend wrapperStyle={{ paddingTop: '8px' }} iconType="circle" />
                 <Bar dataKey="income" fill="#10b981" name="Receita" radius={[6, 6, 0, 0]} maxBarSize={56} />
                 <Bar dataKey="expense" fill="#ef4444" name="Despesa" radius={[6, 6, 0, 0]} maxBarSize={56} />
