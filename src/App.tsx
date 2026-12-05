@@ -597,7 +597,7 @@ export default function App() {
         </div>
       </nav>
 
-      <main className="w-full px-3 sm:px-4 lg:px-6 py-4 md:py-6 space-y-4 md:space-y-6">
+      <main className="w-full px-3 sm:px-4 lg:px-6 py-3 md:py-4 space-y-3 md:space-y-4">
         {showCats && <ManageCategories onClose={() => setShowCats(false)} />}
         {showPass && <ChangePassword onClose={() => setShowPass(false)} />}
         {showBudget && <BudgetsModal onClose={() => setShowBudget(false)} cats={cats || []} />}
@@ -665,10 +665,10 @@ export default function App() {
 
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
           <div className="w-full sm:w-auto">
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight">
+            <h1 className="text-lg sm:text-xl md:text-2xl font-extrabold tracking-tight">
               {getGreeting()}, <span className="bg-gradient-to-r from-emerald-500 to-emerald-700 bg-clip-text text-transparent">{user.name ? capitalize(user.name) : capitalize(user.email.split('@')[0])}</span>!
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1 capitalize font-medium">
+            <p className="text-xs text-slate-500 mt-0.5 capitalize font-medium">
               {time.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
             </p>
           </div>
@@ -682,8 +682,8 @@ export default function App() {
         </div>
 
         {alerts && (alerts.overdue_count > 0 || alerts.today_count > 0 || alerts.week_count > 0) && (
-          <div className={`rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${alerts.overdue_count > 0 ? 'bg-rose-50 dark:bg-rose-900/10 border-rose-200 dark:border-rose-900/40' : 'bg-amber-50 dark:bg-amber-900/10 border-amber-200 dark:border-amber-900/40'}`}>
-            <div className="space-y-0.5 text-sm font-semibold">
+          <div className={`rounded-2xl border px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${alerts.overdue_count > 0 ? 'bg-rose-50 dark:bg-rose-900/10 border-rose-200 dark:border-rose-900/40' : 'bg-amber-50 dark:bg-amber-900/10 border-amber-200 dark:border-amber-900/40'}`}>
+            <div className="space-y-0.5 text-xs sm:text-sm font-semibold">
               {alerts.overdue_count > 0 && (
                 <p className="text-rose-600 dark:text-rose-400">{plural(alerts.overdue_count, 'conta vencida', 'contas vencidas')} • {brl(alerts.overdue_total)}</p>
               )}
@@ -696,16 +696,16 @@ export default function App() {
             </div>
             <button
               onClick={() => { setPeriod('all'); setPaidFilter('pending'); setTimeout(() => listRef.current?.scrollIntoView({ behavior: 'smooth' }), 100); }}
-              className="shrink-0 text-xs font-bold text-white bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 px-4 py-2 rounded-xl transition active:scale-95"
+              className="shrink-0 text-xs font-bold text-white bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 px-3 py-1.5 rounded-lg transition active:scale-95"
             >
               Ver pendentes
             </button>
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
           
-          <div className="relative bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-800 rounded-3xl p-5 md:p-6 text-white shadow-2xl shadow-emerald-500/30 overflow-hidden flex flex-col justify-between group h-full">
+          <div className="relative bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-800 rounded-3xl p-4 md:p-5 text-white shadow-2xl shadow-emerald-500/30 overflow-hidden flex flex-col justify-between group h-full">
             <div className="absolute inset-0 opacity-[0.08]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.4) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.4) 1px, transparent 1px)', backgroundSize: '20px 20px' }}></div>
             <div className="absolute -top-10 -right-10 w-32 h-32 bg-white/20 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
             
@@ -724,14 +724,14 @@ export default function App() {
               {isDashLoading ? (
                 <div className="h-12 mt-2 bg-white/20 rounded-lg animate-pulse w-3/4"></div>
               ) : (
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-black mt-2 tracking-tight break-words">
+                <h2 className="text-2xl sm:text-3xl font-black mt-1.5 tracking-tight break-words">
                   {brl(dash?.closing_balance ?? 0)}
                 </h2>
               )}
             </div>
             
             {!isDashLoading && (
-              <div className="relative mt-4 pt-4 border-t border-white/25 space-y-1.5">
+              <div className="relative mt-3 pt-3 border-t border-white/25 space-y-1">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-emerald-50/80">Saldo Inicial ({new Date(dates.start + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })})</span>
                   <span className="font-semibold text-emerald-100">{brl(dash?.opening_balance ?? 0)}</span>
@@ -762,7 +762,7 @@ export default function App() {
             )}
           </div>
 
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 md:p-6 shadow-sm border border-slate-200/60 dark:border-slate-800/60 flex flex-col justify-between hover:shadow-md transition-shadow">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 md:p-5 shadow-sm border border-slate-200/60 dark:border-slate-800/60 flex flex-col justify-between hover:shadow-md transition-shadow">
             <div>
               <div className="flex items-center justify-between">
                 <h3 className="font-bold text-slate-800 dark:text-slate-200">Contas Pagas</h3>
@@ -774,14 +774,14 @@ export default function App() {
                 <div className="h-10 mt-3 bg-slate-100 dark:bg-slate-800 rounded-lg animate-pulse w-3/4"></div>
               ) : (
                 <>
-                  <p className="text-2xl sm:text-3xl font-black mt-2 tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums break-words">
+                  <p className="text-xl sm:text-2xl font-black mt-1.5 tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums break-words">
                     {brl(bills?.paid_total ?? 0)}
                   </p>
                   <p className="text-xs text-slate-500 mt-1 font-medium">
                     {bills?.paid_count ?? 0} de {billsCount} {billsCount === 1 ? 'conta paga' : 'contas pagas'} no período
                   </p>
-                  <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden mt-4">
-                    <div className="h-2.5 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600 transition-all duration-700" style={{ width: `${billsPerc}%` }}></div>
+                  <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden mt-3">
+                    <div className="h-2 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600 transition-all duration-700" style={{ width: `${billsPerc}%` }}></div>
                   </div>
                   <p className="text-[11px] text-slate-400 mt-1.5 font-semibold text-right">{billsPerc.toFixed(0)}% pago</p>
                 </>
@@ -789,7 +789,7 @@ export default function App() {
             </div>
 
             {!isDashLoading && (
-              <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+              <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-slate-500 flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> A pagar ({bills?.pending_count ?? 0})</span>
                   <span className="font-bold text-slate-700 dark:text-slate-200 tabular-nums">{brl(bills?.pending_total ?? 0)}</span>
@@ -804,9 +804,9 @@ export default function App() {
                   </div>
                 )}
                 {pendingBills && pendingBills.length > 0 && (
-                  <ul className="pt-1 space-y-1.5">
-                    {pendingBills.map((t: any) => (
-                      <li key={t.id} className="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/50 rounded-xl px-3 py-2">
+                  <ul className="space-y-1">
+                    {pendingBills.slice(0, 3).map((t: any) => (
+                      <li key={t.id} className="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/50 rounded-lg px-2.5 py-1.5">
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">{t.description}</p>
                           <p className={`text-[10px] font-semibold ${t.date < today ? 'text-rose-500' : 'text-slate-400'}`}>
@@ -827,7 +827,7 @@ export default function App() {
                 {(bills?.pending_count ?? 0) > 0 && (
                   <button
                     onClick={() => { setPaidFilter('pending'); listRef.current?.scrollIntoView({ behavior: 'smooth' }); }}
-                    className="w-full mt-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 py-2 rounded-xl transition"
+                    className="w-full text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline py-1 transition"
                   >
                     Ver todas as pendentes
                   </button>
@@ -836,18 +836,18 @@ export default function App() {
             )}
           </div>
 
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 md:p-6 shadow-sm border border-slate-200/60 dark:border-slate-800/60 md:col-span-2 xl:col-span-1 flex flex-col">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 md:p-5 shadow-sm border border-slate-200/60 dark:border-slate-800/60 md:col-span-2 xl:col-span-1 flex flex-col">
             <div className="flex justify-between items-start mb-2 shrink-0">
               <h3 className="font-bold text-slate-800 dark:text-slate-200">Despesas por Categoria</h3>
               <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-500">Período</span>
             </div>
             
-            <div className="flex-1 flex flex-col items-center justify-center min-h-[180px]">
+            <div className="flex-1 flex flex-col items-center justify-center min-h-[140px]">
               {isDashLoading ? (
                 <div className="w-32 h-32 rounded-full border-4 border-slate-200 dark:border-slate-700 border-t-emerald-500 animate-spin"></div>
               ) : dash?.byCategory && dash.byCategory.length > 0 ? (
                 <>
-                <ResponsiveContainer width="100%" height={180}>
+                <ResponsiveContainer width="100%" height={140}>
                   <PieChart>
                     <Pie data={pieData} dataKey="total" nameKey="name" innerRadius={55} outerRadius={80} paddingAngle={4} cornerRadius={8}>
                       {pieData.map((c: any) => <Cell key={c.name} fill={c.fill} />)}
@@ -855,7 +855,7 @@ export default function App() {
                     <Tooltip contentStyle={{ backgroundColor: darkMode ? '#0f172a' : '#fff', border: 'none', borderRadius: '12px', boxShadow: '0 10px 25px rgba(0,0,0,0.1)' }} formatter={(v: any) => brl(Number(v))} />
                   </PieChart>
                 </ResponsiveContainer>
-                <ul className="w-full mt-3 space-y-1.5">
+                <ul className="w-full mt-2 space-y-1">
                   {pieData.slice(0, 5).map((c: any) => (
                     <li key={c.name} className="flex items-center justify-between text-xs">
                       <span className="flex items-center gap-2 text-slate-600 dark:text-slate-300 font-medium min-w-0">
@@ -877,15 +877,15 @@ export default function App() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 md:p-6 shadow-sm border border-slate-200/60 dark:border-slate-800/60">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 md:p-5 shadow-sm border border-slate-200/60 dark:border-slate-800/60">
           <div className="flex justify-between items-start mb-4">
             <h3 className="font-bold text-slate-800 dark:text-slate-200">Fluxo de Caixa</h3>
             <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-500">Receita x Despesa</span>
           </div>
           {isDashLoading ? (
-            <div className="h-[250px] bg-slate-100 dark:bg-slate-800 rounded-2xl animate-pulse w-full"></div>
+            <div className="h-[200px] bg-slate-100 dark:bg-slate-800 rounded-2xl animate-pulse w-full"></div>
           ) : (
-            <ResponsiveContainer width="100%" height={250}>
+            <ResponsiveContainer width="100%" height={200}>
               <BarChart data={dash?.monthly ?? []} barGap={6}>
                 <XAxis dataKey="month" tickFormatter={(m: string) => { const [y, mo] = String(m).split('-'); return mo ? `${monthNames[Number(mo) - 1]}/${y.slice(2)}` : m; }} axisLine={false} tickLine={false} tick={{ fill: darkMode ? '#94a3b8' : '#64748b', fontSize: 12 }} dy={10} />
                 <YAxis axisLine={false} tickLine={false} tick={{ fill: darkMode ? '#94a3b8' : '#64748b', fontSize: 12 }} tickFormatter={compact} />
@@ -898,7 +898,7 @@ export default function App() {
           )}
         </div>
 
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 md:p-6 shadow-sm border border-slate-200/60 dark:border-slate-800/60">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 md:p-5 shadow-sm border border-slate-200/60 dark:border-slate-800/60">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3">
             <div>
               <h3 className="font-bold text-lg text-slate-800 dark:text-slate-200">Visão Anual</h3>
@@ -916,9 +916,9 @@ export default function App() {
           </div>
 
           {isYearLoading ? (
-            <div className="h-[400px] bg-slate-100 dark:bg-slate-800 rounded-2xl animate-pulse w-full"></div>
+            <div className="h-[300px] bg-slate-100 dark:bg-slate-800 rounded-2xl animate-pulse w-full"></div>
           ) : (
-            <ResponsiveContainer width="100%" height={400}>
+            <ResponsiveContainer width="100%" height={300}>
               <ComposedChart data={chartData} margin={{ top: 20, right: 20, left: 10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="income3D" x1="0" y1="0" x2="0" y2="1">
@@ -950,11 +950,11 @@ export default function App() {
         </div>
 
         {dash?.budgets && dash.budgets.length > 0 && (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 md:p-6 shadow-sm border border-slate-200/60 dark:border-slate-800/60">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 md:p-5 shadow-sm border border-slate-200/60 dark:border-slate-800/60">
             <h3 className="font-bold mb-4 text-slate-800 dark:text-slate-200">
               Seus Orçamentos {selectedAccountId && `— ${selectedAccountName}`}
             </h3>
-            <div className="grid sm:grid-cols-2 gap-4 md:gap-6">
+            <div className="grid sm:grid-cols-2 gap-3 md:gap-4">
               {dash.budgets.map((b: any) => {
                 const perc = Math.min((b.spent / b.budget_amount) * 100, 100);
                 return (
@@ -973,10 +973,10 @@ export default function App() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4">
           
           <div className="lg:col-span-1" ref={formRef}>
-            <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 md:p-6 shadow-sm border border-slate-200/60 dark:border-slate-800/60 sticky top-24">
+            <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 md:p-5 shadow-sm border border-slate-200/60 dark:border-slate-800/60 sticky top-24">
               <h3 className="font-bold mb-5 flex items-center gap-2 text-slate-800 dark:text-slate-200">
                 <span className="bg-emerald-100 dark:bg-emerald-900/40 p-1.5 rounded-lg text-emerald-600 dark:text-emerald-400">
                   {editId ? <Edit className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -1050,7 +1050,7 @@ export default function App() {
 
           <div className="lg:col-span-2 xl:col-span-3" ref={listRef}>
             <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/60 dark:border-slate-800/60 overflow-hidden h-full">
-              <div className="p-5 md:p-6 border-b border-slate-100 dark:border-slate-800 space-y-3">
+              <div className="p-4 md:p-5 border-b border-slate-100 dark:border-slate-800 space-y-3">
                 <div className="flex justify-between items-center">
                   <h3 className="font-bold text-slate-800 dark:text-slate-200">
                     Histórico {selectedAccountId && `— ${selectedAccountName}`}
@@ -1145,7 +1145,7 @@ export default function App() {
               ) : (
                 <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                   {txns.map((t: any) => (
-                    <li key={t.id} className={`p-4 sm:px-6 hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition-colors flex items-center justify-between group ${selected.includes(t.id) ? 'bg-emerald-50/70 dark:bg-emerald-900/10' : ''}`}>
+                    <li key={t.id} className={`py-2.5 px-4 sm:px-5 hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition-colors flex items-center justify-between group ${selected.includes(t.id) ? 'bg-emerald-50/70 dark:bg-emerald-900/10' : ''}`}>
                       <div className="flex items-center gap-3 sm:gap-4">
                         {selectMode && (t.type === 'expense' ? (
                           <input
@@ -1158,7 +1158,7 @@ export default function App() {
                         ) : (
                           <span className="w-4 shrink-0"></span>
                         ))}
-                        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-sm" style={{ backgroundColor: t.category_color ? `${t.category_color}20` : (darkMode ? '#1e293b' : '#f1f5f9'), color: t.category_color || (darkMode ? '#cbd5e1' : '#64748b') }}>
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm" style={{ backgroundColor: t.category_color ? `${t.category_color}20` : (darkMode ? '#1e293b' : '#f1f5f9'), color: t.category_color || (darkMode ? '#cbd5e1' : '#64748b') }}>
                           {t.type === 'income' ? <ArrowDownLeft className="w-4 h-4 sm:w-5 sm:h-5" /> : <ArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5" />}
                         </div>
                         <div>
