@@ -762,20 +762,6 @@ export default function App() {
                     )}
                   </div>
                 </div>
-                <div className="pt-1.5 mt-1.5 border-t border-white/15 space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-emerald-50/80">Receitas (entrou)</span>
-                    <span className="font-semibold text-emerald-100 tabular-nums">{brl(flowIncome)}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-emerald-50/80">Despesas a pagar</span>
-                    <span className="font-semibold text-rose-200 tabular-nums">{brl(bills?.pending_total ?? 0)}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs pt-1">
-                    <span className="font-bold text-white">Total ({flowResult >= 0 ? 'sobra' : 'falta'})</span>
-                    <span className={`font-black tabular-nums ${flowResult >= 0 ? 'text-emerald-100' : 'text-amber-200'}`}>{brl(Math.abs(flowResult))}</span>
-                  </div>
-                </div>
               </div>
             )}
           </div>
