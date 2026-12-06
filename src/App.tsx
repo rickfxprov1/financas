@@ -443,6 +443,10 @@ export default function App() {
     return { ...c, fill: colorRepeats ? PIE_PALETTE[i % PIE_PALETTE.length] : c.color };
   });
 
+  const flowIncome = (dash?.monthly ?? []).reduce((acc: number, m: any) => acc + (m.income || 0), 0);
+  const flowExpense = (dash?.monthly ?? []).reduce((acc: number, m: any) => acc + (m.expense || 0), 0);
+  const flowResult = flowIncome - flowExpense;
+
   const bills = dash?.bills;
   const alerts = dash?.alerts;
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -882,6 +886,24 @@ export default function App() {
             <h3 className="font-bold text-slate-800 dark:text-slate-200">Fluxo de Caixa</h3>
             <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-500">Receita x Despesa</span>
           </div>
+          {!isDashLoading && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+              <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-900/15 border border-emerald-100 dark:border-emerald-900/30 px-3 py-2">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600/80 dark:text-emerald-400/80">Receitas • entrou</p>
+                <p className="text-base sm:text-lg font-black text-emerald-600 dark:text-emerald-400 tabular-nums">{brl(flowIncome)}</p>
+              </div>
+              <div className="rounded-2xl bg-rose-50 dark:bg-rose-900/15 border border-rose-100 dark:border-rose-900/30 px-3 py-2">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-rose-500/80">Despesas • a pagar</p>
+                <p className="text-base sm:text-lg font-black text-rose-500 tabular-nums">{brl(bills?.pending_total ?? 0)}</p>
+                <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">já pago {brl(bills?.paid_total ?? 0)} de {brl(flowExpense)}</p>
+              </div>
+              <div className={`rounded-2xl border px-3 py-2 ${flowResult >= 0 ? 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700' : 'bg-amber-50 dark:bg-amber-900/15 border-amber-200 dark:border-amber-900/30'}`}>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total • {flowResult >= 0 ? 'sobra' : 'falta'}</p>
+                <p className={`text-base sm:text-lg font-black tabular-nums ${flowResult >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>{brl(Math.abs(flowResult))}</p>
+                <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">receitas − despesas do período</p>
+              </div>
+            </div>
+          )}
           {isDashLoading ? (
             <div className="h-[200px] bg-slate-100 dark:bg-slate-800 rounded-2xl animate-pulse w-full"></div>
           ) : (
