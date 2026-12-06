@@ -672,8 +672,8 @@ export default function App() {
             <h1 className="text-lg sm:text-xl md:text-2xl font-extrabold tracking-tight">
               {getGreeting()}, <span className="bg-gradient-to-r from-emerald-500 to-emerald-700 bg-clip-text text-transparent">{user.name ? capitalize(user.name) : capitalize(user.email.split('@')[0])}</span>!
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5 capitalize font-medium">
-              {time.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+            <p className="text-xs text-slate-500 mt-0.5 font-medium">
+              {capitalize(time.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}
             </p>
           </div>
           
@@ -687,7 +687,7 @@ export default function App() {
 
         {alerts && (alerts.overdue_count > 0 || alerts.today_count > 0 || alerts.week_count > 0) && (
           <div className={`rounded-2xl border px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${alerts.overdue_count > 0 ? 'bg-rose-50 dark:bg-rose-900/10 border-rose-200 dark:border-rose-900/40' : 'bg-amber-50 dark:bg-amber-900/10 border-amber-200 dark:border-amber-900/40'}`}>
-            <div className="space-y-0.5 text-xs sm:text-sm font-semibold">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs sm:text-sm font-semibold">
               {alerts.overdue_count > 0 && (
                 <p className="text-rose-600 dark:text-rose-400">{plural(alerts.overdue_count, 'conta vencida', 'contas vencidas')} • {brl(alerts.overdue_total)}</p>
               )}
@@ -867,7 +867,7 @@ export default function App() {
                 <>
                 <ResponsiveContainer width="100%" height={140}>
                   <PieChart>
-                    <Pie data={pieData} dataKey="total" nameKey="name" innerRadius={55} outerRadius={80} paddingAngle={4} cornerRadius={8}>
+                    <Pie data={pieData} dataKey="total" nameKey="name" innerRadius={38} outerRadius={58} paddingAngle={4} cornerRadius={6}>
                       {pieData.map((c: any) => <Cell key={c.name} fill={c.fill} />)}
                     </Pie>
                     <Tooltip contentStyle={{ backgroundColor: darkMode ? '#0f172a' : '#fff', border: 'none', borderRadius: '12px', boxShadow: '0 10px 25px rgba(0,0,0,0.1)' }} formatter={(v: any) => brl(Number(v))} />
@@ -1091,7 +1091,7 @@ export default function App() {
                   <h3 className="font-bold text-slate-800 dark:text-slate-200">
                     Histórico {selectedAccountId && `— ${selectedAccountName}`}
                   </h3>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">{txns.length} lançamentos</span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">{txns.length} {txns.length === 1 ? 'lançamento' : 'lançamentos'}</span>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="inline-flex bg-slate-100 dark:bg-slate-800 rounded-xl p-1 gap-1">
