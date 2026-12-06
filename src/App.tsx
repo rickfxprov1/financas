@@ -768,8 +768,8 @@ export default function App() {
                     <span className="font-semibold text-emerald-100 tabular-nums">{brl(flowIncome)}</span>
                   </div>
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-emerald-50/80">Despesas a pagar</span>
-                    <span className="font-semibold text-rose-200 tabular-nums">{brl(bills?.pending_total ?? 0)}</span>
+                    <span className="text-emerald-50/80">Dívidas do período</span>
+                    <span className="font-semibold text-rose-200 tabular-nums">{brl(billsTotal)}</span>
                   </div>
                   <div className="flex items-center justify-between text-xs pt-1">
                     <span className="font-bold text-white">Total ({flowResult >= 0 ? 'sobra' : 'falta'})</span>
@@ -783,7 +783,7 @@ export default function App() {
           <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 md:p-5 shadow-sm border border-slate-200/60 dark:border-slate-800/60 flex flex-col justify-between hover:shadow-md transition-shadow">
             <div>
               <div className="flex items-center justify-between">
-                <h3 className="font-bold text-slate-800 dark:text-slate-200">Contas Pagas</h3>
+                <h3 className="font-bold text-slate-800 dark:text-slate-200">Dívidas do Período</h3>
                 <div className="bg-emerald-100 dark:bg-emerald-900/40 p-1.5 rounded-lg text-emerald-600 dark:text-emerald-400">
                   <Receipt className="w-4 h-4" />
                 </div>
@@ -792,13 +792,25 @@ export default function App() {
                 <div className="h-10 mt-3 bg-slate-100 dark:bg-slate-800 rounded-lg animate-pulse w-3/4"></div>
               ) : (
                 <>
-                  <p className="text-xl sm:text-2xl font-black mt-1.5 tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums break-words">
-                    {brl(bills?.paid_total ?? 0)}
+                  <p className="text-xl sm:text-2xl font-black mt-1.5 tracking-tight text-slate-800 dark:text-white tabular-nums break-words">
+                    {brl(billsTotal)}
                   </p>
-                  <p className="text-xs text-slate-500 mt-1 font-medium">
-                    {bills?.paid_count ?? 0} de {billsCount} {billsCount === 1 ? 'conta paga' : 'contas pagas'} no período
+                  <p className="text-xs text-slate-500 mt-0.5 font-medium">
+                    total de dívidas em {billsCount} {billsCount === 1 ? 'conta' : 'contas'}
                   </p>
-                  <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden mt-3">
+                  <div className="grid grid-cols-2 gap-2 mt-3">
+                    <div className="rounded-xl bg-emerald-50 dark:bg-emerald-900/15 px-3 py-2">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600/80 dark:text-emerald-400/80">Paguei</p>
+                      <p className="text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400 tabular-nums">{brl(bills?.paid_total ?? 0)}</p>
+                      <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">{bills?.paid_count ?? 0} {(bills?.paid_count ?? 0) === 1 ? 'conta quitada' : 'contas quitadas'}</p>
+                    </div>
+                    <div className="rounded-xl bg-rose-50 dark:bg-rose-900/15 px-3 py-2">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-rose-500/80">Falta pagar</p>
+                      <p className="text-sm sm:text-base font-black text-rose-500 tabular-nums">{brl(bills?.pending_total ?? 0)}</p>
+                      <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">{bills?.pending_count ?? 0} {(bills?.pending_count ?? 0) === 1 ? 'conta' : 'contas'}</p>
+                    </div>
+                  </div>
+                  <div className="w-full bg-rose-100 dark:bg-rose-900/30 rounded-full h-2 overflow-hidden mt-3">
                     <div className="h-2 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600 transition-all duration-700" style={{ width: `${billsPerc}%` }}></div>
                   </div>
                   <p className="text-[11px] text-slate-400 mt-1.5 font-semibold text-right">{billsPerc.toFixed(0)}% pago</p>
@@ -808,10 +820,6 @@ export default function App() {
 
             {!isDashLoading && (
               <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-slate-500 flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> A pagar ({bills?.pending_count ?? 0})</span>
-                  <span className="font-bold text-slate-700 dark:text-slate-200 tabular-nums">{brl(bills?.pending_total ?? 0)}</span>
-                </div>
                 {(bills?.partial_count ?? 0) > 0 && (
                   <p className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">{plural(bills.partial_count, 'conta com pagamento parcial', 'contas com pagamento parcial')}</p>
                 )}
