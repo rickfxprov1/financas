@@ -703,9 +703,9 @@ export default function App() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4 items-stretch">
           
-          <div className="relative bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-800 rounded-3xl p-4 md:p-5 text-white shadow-2xl shadow-emerald-500/30 overflow-hidden flex flex-col justify-between group">
+          <div className="relative bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-800 rounded-3xl p-4 md:p-5 text-white shadow-2xl shadow-emerald-500/30 overflow-hidden flex flex-col justify-between group h-full">
             <div className="absolute inset-0 opacity-[0.08]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.4) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.4) 1px, transparent 1px)', backgroundSize: '20px 20px' }}></div>
             <div className="absolute -top-10 -right-10 w-32 h-32 bg-white/20 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
             
@@ -724,7 +724,7 @@ export default function App() {
               {isDashLoading ? (
                 <div className="h-12 mt-2 bg-white/20 rounded-lg animate-pulse w-3/4"></div>
               ) : (
-                <h2 className="text-2xl sm:text-3xl font-black mt-1.5 tracking-tight break-words">
+                <h2 className="text-3xl sm:text-4xl font-black mt-2 tracking-tight break-words">
                   {brl(dash?.closing_balance ?? 0)}
                 </h2>
               )}
@@ -805,7 +805,7 @@ export default function App() {
                 )}
                 {pendingBills && pendingBills.length > 0 && (
                   <ul className="space-y-1">
-                    {pendingBills.slice(0, 3).map((t: any) => (
+                    {pendingBills.slice(0, 2).map((t: any) => (
                       <li key={t.id} className="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/50 rounded-lg px-2 py-1">
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">{t.description}</p>
