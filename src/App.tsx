@@ -849,7 +849,7 @@ export default function App() {
                 <>
                 <ResponsiveContainer width="100%" height={140}>
                   <PieChart>
-                    <Pie data={pieData} dataKey="total" nameKey="name" innerRadius={55} outerRadius={80} paddingAngle={4} cornerRadius={8}>
+                    <Pie data={pieData} dataKey="total" nameKey="name" innerRadius={38} outerRadius={58} paddingAngle={3} cornerRadius={6}>
                       {pieData.map((c: any) => <Cell key={c.name} fill={c.fill} />)}
                     </Pie>
                     <Tooltip contentStyle={{ backgroundColor: darkMode ? '#0f172a' : '#fff', border: 'none', borderRadius: '12px', boxShadow: '0 10px 25px rgba(0,0,0,0.1)' }} formatter={(v: any) => brl(Number(v))} />
