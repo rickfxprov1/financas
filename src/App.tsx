@@ -438,10 +438,14 @@ export default function App() {
     : null;
   const hasOpeningBalance = openingBal !== 0;
 
-  const pieData: any[] = (dash?.byCategory ?? []).map((c: any, i: number, arr: any[]) => {
+  const allCats: any[] = (dash?.byCategory ?? []).map((c: any, i: number, arr: any[]) => {
     const colorRepeats = arr.filter((x: any) => x.color === c.color).length > 1;
     return { ...c, fill: colorRepeats ? PIE_PALETTE[i % PIE_PALETTE.length] : c.color };
-  });
+  }).sort((a: any, b: any) => b.total - a.total);
+  const restCats = allCats.slice(5);
+  const pieData: any[] = restCats.length > 0
+    ? [...allCats.slice(0, 5), { name: `Demais (${restCats.length})`, total: restCats.reduce((acc: number, c: any) => acc + c.total, 0), fill: '#94a3b8' }]
+    : allCats;
 
   const flowIncome = (dash?.monthly ?? []).reduce((acc: number, m: any) => acc + (m.income || 0), 0);
   const flowExpense = (dash?.monthly ?? []).reduce((acc: number, m: any) => acc + (m.expense || 0), 0);
@@ -728,9 +732,20 @@ export default function App() {
               {isDashLoading ? (
                 <div className="h-12 mt-2 bg-white/20 rounded-lg animate-pulse w-3/4"></div>
               ) : (
-                <h2 className="text-2xl sm:text-3xl font-black mt-1.5 tracking-tight break-words">
-                  {brl(dash?.closing_balance ?? 0)}
-                </h2>
+                <>
+                  <h2 className="text-2xl sm:text-3xl font-black mt-1.5 tracking-tight break-words">
+                    {brl(dash?.closing_balance ?? 0)}
+                  </h2>
+                  <div className="mt-4">
+                    <div className="flex justify-between text-[11px] text-emerald-50/80 font-semibold mb-1">
+                      <span>Dívidas pagas</span>
+                      <span>{billsPerc.toFixed(0)}%</span>
+                    </div>
+                    <div className="w-full h-1.5 rounded-full bg-white/20 overflow-hidden">
+                      <div className="h-1.5 rounded-full bg-white/80 transition-all duration-700" style={{ width: `${billsPerc}%` }}></div>
+                    </div>
+                  </div>
+                </>
               )}
             </div>
             
@@ -831,7 +846,7 @@ export default function App() {
                 )}
                 {pendingBills && pendingBills.length > 0 && (
                   <ul className="space-y-1">
-                    {pendingBills.slice(0, 3).map((t: any) => (
+                    {pendingBills.slice(0, 2).map((t: any) => (
                       <li key={t.id} className="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/50 rounded-lg px-2.5 py-1.5">
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">{t.description}</p>
@@ -855,7 +870,7 @@ export default function App() {
                     onClick={() => { setPaidFilter('pending'); listRef.current?.scrollIntoView({ behavior: 'smooth' }); }}
                     className="w-full text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline py-1 transition"
                   >
-                    Ver todas as pendentes
+                    Ver todas as pendentes ({bills?.pending_count ?? 0})
                   </button>
                 )}
               </div>
@@ -875,14 +890,14 @@ export default function App() {
                 <>
                 <ResponsiveContainer width="100%" height={140}>
                   <PieChart>
-                    <Pie data={pieData} dataKey="total" nameKey="name" innerRadius={55} outerRadius={80} paddingAngle={4} cornerRadius={8}>
+                    <Pie data={pieData} dataKey="total" nameKey="name" innerRadius={38} outerRadius={58} paddingAngle={3} cornerRadius={6}>
                       {pieData.map((c: any) => <Cell key={c.name} fill={c.fill} />)}
                     </Pie>
                     <Tooltip contentStyle={{ backgroundColor: darkMode ? '#0f172a' : '#fff', border: 'none', borderRadius: '12px', boxShadow: '0 10px 25px rgba(0,0,0,0.1)' }} formatter={(v: any) => brl(Number(v))} />
                   </PieChart>
                 </ResponsiveContainer>
                 <ul className="w-full mt-2 space-y-1">
-                  {pieData.slice(0, 5).map((c: any) => (
+                  {pieData.map((c: any) => (
                     <li key={c.name} className="flex items-center justify-between text-xs">
                       <span className="flex items-center gap-2 text-slate-600 dark:text-slate-300 font-medium min-w-0">
                         <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: c.fill }}></span>
