@@ -818,7 +818,7 @@ export default function App() {
               )}
             </div>
 
-            {!isDashLoading && (
+            {!isDashLoading && ((bills?.pending_count ?? 0) > 0 || (bills?.partial_count ?? 0) > 0 || (bills?.overdue_count ?? 0) > 0) && (
               <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
                 {(bills?.partial_count ?? 0) > 0 && (
                   <p className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">{plural(bills.partial_count, 'conta com pagamento parcial', 'contas com pagamento parcial')}</p>
