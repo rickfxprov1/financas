@@ -703,9 +703,9 @@ export default function App() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4 items-start">
           
-          <div className="relative bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-800 rounded-3xl p-4 md:p-5 text-white shadow-2xl shadow-emerald-500/30 overflow-hidden flex flex-col justify-between group h-full">
+          <div className="relative bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-800 rounded-3xl p-4 md:p-5 text-white shadow-2xl shadow-emerald-500/30 overflow-hidden flex flex-col justify-between group">
             <div className="absolute inset-0 opacity-[0.08]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.4) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.4) 1px, transparent 1px)', backgroundSize: '20px 20px' }}></div>
             <div className="absolute -top-10 -right-10 w-32 h-32 bg-white/20 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
             
@@ -762,7 +762,7 @@ export default function App() {
             )}
           </div>
 
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 md:p-5 shadow-sm border border-slate-200/60 dark:border-slate-800/60 flex flex-col justify-between hover:shadow-md transition-shadow">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-3.5 md:p-4 shadow-sm border border-slate-200/60 dark:border-slate-800/60 flex flex-col justify-between hover:shadow-md transition-shadow">
             <div>
               <div className="flex items-center justify-between">
                 <h3 className="font-bold text-slate-800 dark:text-slate-200">Contas Pagas</h3>
@@ -780,8 +780,8 @@ export default function App() {
                   <p className="text-xs text-slate-500 mt-1 font-medium">
                     {bills?.paid_count ?? 0} de {billsCount} {billsCount === 1 ? 'conta paga' : 'contas pagas'} no período
                   </p>
-                  <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden mt-3">
-                    <div className="h-2 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600 transition-all duration-700" style={{ width: `${billsPerc}%` }}></div>
+                  <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden mt-2">
+                    <div className="h-1.5 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600 transition-all duration-700" style={{ width: `${billsPerc}%` }}></div>
                   </div>
                   <p className="text-[11px] text-slate-400 mt-1.5 font-semibold text-right">{billsPerc.toFixed(0)}% pago</p>
                 </>
@@ -789,7 +789,7 @@ export default function App() {
             </div>
 
             {!isDashLoading && (
-              <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+              <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-slate-500 flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> A pagar ({bills?.pending_count ?? 0})</span>
                   <span className="font-bold text-slate-700 dark:text-slate-200 tabular-nums">{brl(bills?.pending_total ?? 0)}</span>
@@ -806,7 +806,7 @@ export default function App() {
                 {pendingBills && pendingBills.length > 0 && (
                   <ul className="space-y-1">
                     {pendingBills.slice(0, 3).map((t: any) => (
-                      <li key={t.id} className="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/50 rounded-lg px-2.5 py-1.5">
+                      <li key={t.id} className="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/50 rounded-lg px-2 py-1">
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">{t.description}</p>
                           <p className={`text-[10px] font-semibold ${t.date < today ? 'text-rose-500' : 'text-slate-400'}`}>
@@ -816,7 +816,7 @@ export default function App() {
                         <button
                           onClick={() => togglePaid.mutate({ id: t.id, paid: true })}
                           disabled={togglePaid.isPending}
-                          className="shrink-0 flex items-center gap-1 text-[11px] font-bold text-white bg-emerald-500 hover:bg-emerald-600 px-2.5 py-1.5 rounded-lg transition active:scale-95 disabled:opacity-50"
+                          className="shrink-0 flex items-center gap-1 text-[11px] font-bold text-white bg-emerald-500 hover:bg-emerald-600 px-2 py-1 rounded-md transition active:scale-95 disabled:opacity-50"
                         >
                           <Check className="w-3.5 h-3.5" strokeWidth={3} /> Pagar
                         </button>
@@ -827,7 +827,7 @@ export default function App() {
                 {(bills?.pending_count ?? 0) > 0 && (
                   <button
                     onClick={() => { setPaidFilter('pending'); listRef.current?.scrollIntoView({ behavior: 'smooth' }); }}
-                    className="w-full text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline py-1 transition"
+                    className="w-full text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline py-0.5 transition"
                   >
                     Ver todas as pendentes
                   </button>
