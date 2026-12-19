@@ -138,3 +138,23 @@ export const onRequestPatch: PagesFunction<{ DB: D1Database }> = async ({ reques
   }
   return Response.json({ ok: true, updated });
 };
+
+// Exclui vários lançamentos de uma vez
+export const onRequestDelete: PagesFunction<{ DB: D1Database }> = async ({ request, env, data }) => {
+  const userId = (data as any).userId;
+  const b = await request.json<any>();
+  const ids: number[] = Array.isArray(b.ids)
+    ? [...new Set<number>(b.ids.map(Number).filter((n: number) => Number.isInteger(n) && n > 0))]
+    : [];
+  if (ids.length === 0) return Response.json({ error: 'Nenhuma transação selecionada' }, { status: 400 });
+  if (ids.length > 500) return Response.json({ error: 'Selecione no máximo 500 lançamentos por vez' }, { status: 400 });
+
+  let deleted = 0;
+  for (let i = 0; i < ids.length; i += 50) {
+    const results = await env.DB.batch(
+      ids.slice(i, i + 50).map(id => env.DB.prepare('DELETE FROM transactions WHERE id = ? AND user_id = ?').bind(id, userId))
+    );
+    deleted += results.reduce((acc, r) => acc + (r.meta.changes || 0), 0);
+  }
+  return Response.json({ ok: true, deleted });
+};

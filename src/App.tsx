@@ -65,6 +65,7 @@ export default function App() {
   const [mergeFileName, setMergeFileName] = useState('');
   const [importResult, setImportResult] = useState<any>(null);
   const [confirmDeleteTx, setConfirmDeleteTx] = useState<any>(null);
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
 
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [period, setPeriod] = useState('this_month');
@@ -222,8 +223,10 @@ export default function App() {
   });
 
   const txns = txnsData?.pages.flat() || [];
-  const expenseIds: number[] = txns.filter((t: any) => t.type === 'expense').map((t: any) => t.id);
-  const allSelected = expenseIds.length > 0 && expenseIds.every(id => selected.includes(id));
+  const allIds: number[] = txns.map((t: any) => t.id);
+  const expenseIdSet = new Set<number>(txns.filter((t: any) => t.type === 'expense').map((t: any) => t.id));
+  const selectedExpenseIds = selected.filter(id => expenseIdSet.has(id));
+  const allSelected = allIds.length > 0 && allIds.every(id => selected.includes(id));
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search.trim()), 350);
@@ -317,6 +320,23 @@ export default function App() {
     },
     onError: (err: any) => {
       toast.error(err.message || 'Erro ao atualizar');
+    }
+  });
+
+  const bulkDelete = useMutation({
+    mutationFn: (ids: number[]) => api.removeBulk(ids),
+    onSuccess: (res: any, ids) => {
+      qc.invalidateQueries({ queryKey: ['dashboard'] });
+      qc.invalidateQueries({ queryKey: ['transactions'] });
+      qc.invalidateQueries({ queryKey: ['yearly'] });
+      setSelected([]);
+      setSelectMode(false);
+      setConfirmBulkDelete(false);
+      toast.success(`${res?.deleted ?? ids.length} lançamento(s) excluído(s)!`);
+    },
+    onError: (err: any) => {
+      setConfirmBulkDelete(false);
+      toast.error(err.message || 'Erro ao excluir');
     }
   });
 
@@ -1069,7 +1089,7 @@ export default function App() {
                       </button>
                     ))}
                   </div>
-                  {expenseIds.length > 0 && !selectMode && (
+                  {allIds.length > 0 && !selectMode && (
                     <button
                       onClick={() => setSelectMode(true)}
                       className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 px-3.5 py-2 rounded-xl transition active:scale-95 whitespace-nowrap"
@@ -1108,7 +1128,7 @@ export default function App() {
                         type="checkbox"
                         className="w-4 h-4 accent-emerald-500 cursor-pointer"
                         checked={allSelected}
-                        onChange={() => setSelected(allSelected ? [] : expenseIds)}
+                        onChange={() => setSelected(allSelected ? [] : allIds)}
                       />
                       Selecionar todas
                     </label>
@@ -1116,18 +1136,25 @@ export default function App() {
                       <>
                         <span className="text-xs font-bold text-slate-700 dark:text-slate-200">{selected.length} selecionada(s)</span>
                         <button
-                          onClick={() => bulkPaid.mutate({ ids: selected, paid: true })}
-                          disabled={bulkPaid.isPending}
+                          onClick={() => bulkPaid.mutate({ ids: selectedExpenseIds, paid: true })}
+                          disabled={bulkPaid.isPending || selectedExpenseIds.length === 0}
                           className="text-xs font-bold text-white bg-emerald-500 hover:bg-emerald-600 px-3 py-1.5 rounded-lg transition active:scale-95 disabled:opacity-50"
                         >
                           Marcar como pagas
                         </button>
                         <button
-                          onClick={() => bulkPaid.mutate({ ids: selected, paid: false })}
-                          disabled={bulkPaid.isPending}
+                          onClick={() => bulkPaid.mutate({ ids: selectedExpenseIds, paid: false })}
+                          disabled={bulkPaid.isPending || selectedExpenseIds.length === 0}
                           className="text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-1.5 rounded-lg transition active:scale-95 disabled:opacity-50"
                         >
                           Marcar como pendentes
+                        </button>
+                        <button
+                          onClick={() => setConfirmBulkDelete(true)}
+                          disabled={bulkDelete.isPending}
+                          className="text-xs font-bold text-white bg-rose-500 hover:bg-rose-600 px-3 py-1.5 rounded-lg transition active:scale-95 disabled:opacity-50 flex items-center gap-1.5"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" /> Excluir selecionadas
                         </button>
                       </>
                     )}
@@ -1147,7 +1174,7 @@ export default function App() {
                   {txns.map((t: any) => (
                     <li key={t.id} className={`py-2.5 px-4 sm:px-5 hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition-colors flex items-center justify-between group ${selected.includes(t.id) ? 'bg-emerald-50/70 dark:bg-emerald-900/10' : ''}`}>
                       <div className="flex items-center gap-3 sm:gap-4">
-                        {selectMode && (t.type === 'expense' ? (
+                        {selectMode && (
                           <input
                             type="checkbox"
                             className="w-4 h-4 accent-emerald-500 cursor-pointer shrink-0"
@@ -1155,9 +1182,7 @@ export default function App() {
                             onChange={() => toggleSelected(t.id)}
                             aria-label={`Selecionar ${t.description}`}
                           />
-                        ) : (
-                          <span className="w-4 shrink-0"></span>
-                        ))}
+                        )}
                         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm" style={{ backgroundColor: t.category_color ? `${t.category_color}20` : (darkMode ? '#1e293b' : '#f1f5f9'), color: t.category_color || (darkMode ? '#cbd5e1' : '#64748b') }}>
                           {t.type === 'income' ? <ArrowDownLeft className="w-4 h-4 sm:w-5 sm:h-5" /> : <ArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5" />}
                         </div>
@@ -1266,6 +1291,35 @@ export default function App() {
           </div>
         </div>
       </main>
+
+      {confirmBulkDelete && (
+        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 z-[60] animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 duration-200">
+            <div className="flex flex-col items-center text-center mb-5">
+              <div className="bg-rose-100 dark:bg-rose-900/40 p-4 rounded-full mb-4 ring-4 ring-rose-50 dark:ring-rose-900/20">
+                <Trash2 className="w-8 h-8 text-rose-600 dark:text-rose-400" />
+              </div>
+              <h2 className="text-xl font-bold text-slate-800 dark:text-white">Excluir {selected.length} {selected.length === 1 ? 'lançamento' : 'lançamentos'}?</h2>
+              <p className="text-sm text-slate-500 mt-1">Esta ação não pode ser desfeita</p>
+            </div>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setConfirmBulkDelete(false)}
+                className="flex-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium py-3 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-600 transition"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={() => bulkDelete.mutate(selected)}
+                disabled={bulkDelete.isPending}
+                className="flex-1 bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-rose-500/30 transition-all active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                <Trash2 className="w-4 h-4" /> Excluir
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* MODAL DE CONFIRMAÇÃO DE EXCLUSÃO */}
       {confirmDeleteTx && (

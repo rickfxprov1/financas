@@ -17,6 +17,7 @@ export const api = {
   setPaid:  (id: number, paid: boolean) => fetch(`/api/transactions/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paid }) }).then(handleResponse),
   payPartial: (id: number, pay: number) => fetch(`/api/transactions/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pay }) }).then(handleResponse),
   setPaidBulk: (ids: number[], paid: boolean) => fetch('/api/transactions', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids, paid }) }).then(handleResponse),
+  removeBulk: (ids: number[]) => fetch('/api/transactions', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) }).then(handleResponse),
   remove:   (id: number) => fetch(`/api/transactions/${id}`, { method: 'DELETE' }).then(handleResponse),
   dashboard:(filter: string = '') => fetch(`/api/dashboard${filter}`).then(handleResponse),
   categories:() => fetch('/api/categories').then(handleResponse),
